@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Métodos de pago</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #d1d5db; padding: 10px; text-align: left; }
+        th { background: #e5e7eb; }
+        a { text-decoration: none; }
+        .icono { font-size: 24px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Métodos de pago</h1>
+        <p><a href="{% url 'inicio' %}">Volver al dashboard</a></p>
+        <table>
+            <tr>
+                <th>Icono</th>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Total transacciones</th>
+            </tr>
+            {% for metodo in metodos %}
+            <tr>
+                <td class="icono">
+                    {% if 'efectivo' in metodo.nombre|lower %}💵
+                    {% elif 'tarjeta' in metodo.nombre|lower %}💳
+                    {% elif 'transferencia' in metodo.nombre|lower %}🏦
+                    {% elif 'cheque' in metodo.nombre|lower %}📝
+                    {% else %}💰{% endif %}
+                </td>
+                <td>{{ metodo.id }}</td>
+                <td>{{ metodo.nombre }}</td>
+                <td>{{ metodo.venta_set.count }} transacciones</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Vista Avanzada - ANOVA</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; color: #1f2937; }
+        header { background: #1f2937; color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 20px; }
+        header a { color: white; text-decoration: none; background: #374151; padding: 8px 16px; border-radius: 8px; font-size: 14px; }
+        .contenedor { width: 95%; margin: 20px auto; }
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { margin-bottom: 15px; font-size: 18px; }
+        .resultado { padding: 16px; border-radius: 8px; margin-bottom: 20px; font-size: 15px; }
+        .significativo { background: #dcfce7; border-left: 5px solid #16a34a; color: #15803d; }
+        .no-significativo { background: #fef9c3; border-left: 5px solid #ca8a04; color: #92400e; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .kpi { background: #f9fafb; border-left: 5px solid #1f2937; border-radius: 8px; padding: 12px 16px; }
+        .kpi h3 { font-size: 12px; color: #6b7280; text-transform: uppercase; margin-bottom: 6px; }
+        .kpi p { font-size: 20px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead th { background: #1f2937; color: white; padding: 12px 10px; text-align: left; }
+        tbody tr:nth-child(even) { background: #f9fafb; }
+        tbody tr:hover { background: #e5e7eb; }
+        tbody td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+        .num { text-align: right; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Vista Avanzada — Análisis ANOVA</h1>
+    <a href="{% url 'inicio' %}">← Volver al dashboard</a>
+</header>
+<div class="contenedor">
+
+    <div class="resultado {% if significativo %}significativo{% else %}no-significativo{% endif %}">
+        <strong>Resultado ANOVA:</strong>
+        F = {{ f_stat }} | p-valor = {{ p_valor }} —
+        {% if significativo %}
+            Existen diferencias estadísticamente significativas entre las categorías (p &lt; 0.05).
+        {% else %}
+            No se encontraron diferencias significativas entre las categorías (p ≥ 0.05).
+        {% endif %}
+    </div>
+
+    <div class="grid-stats">
+        <div class="kpi"><h3>F estadístico</h3><p>{{ f_stat }}</p></div>
+        <div class="kpi"><h3>P-valor</h3><p>{{ p_valor }}</p></div>
+        <div class="kpi"><h3>Categorías analizadas</h3><p>{{ estadisticas|length }}</p></div>
+    </div>
+
+    <div class="card">
+        <h2>Media de ventas por categoría</h2>
+        <canvas id="graficaMedias" height="80"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Total de ventas por categoría</h2>
+        <canvas id="graficaTotales" height="80"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Estadísticas detalladas por categoría</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>N registros</th>
+                    <th>Media</th>
+                    <th>Mediana</th>
+                    <th>Desv. Std</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in estadisticas %}
+                <tr>
+                    <td>{{ e.nombre }}</td>
+                    <td class="num">{{ e.n }}</td>
+                    <td class="num">${{ e.media }}</td>
+                    <td class="num">${{ e.mediana }}</td>
+                    <td class="num">${{ e.desv_std }}</td>
+                    <td class="num">${{ e.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const colores = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+    const nombres = JSON.parse('{{ nombres_json|escapejs }}');
+    const medias = JSON.parse('{{ medias_json|escapejs }}');
+    const totales = JSON.parse('{{ totales_json|escapejs }}');
+
+    new Chart(document.getElementById('graficaMedias'), {
+        type: 'bar',
+        data: { labels: nombres, datasets: [{ label: 'Media (MXN)', data: medias, backgroundColor: colores }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('graficaTotales'), {
+        type: 'bar',
+        data: { labels: nombres, datasets: [{ label: 'Total (MXN)', data: totales, backgroundColor: colores }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script>
+</body>
+</html>

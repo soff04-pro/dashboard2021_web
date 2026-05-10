@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comparativo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; color: #1f2937; }
+        header { background: #1f2937; color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 20px; }
+        header a { color: white; text-decoration: none; background: #374151; padding: 8px 16px; border-radius: 8px; font-size: 14px; }
+        .contenedor { width: 95%; margin: 20px auto; }
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { margin-bottom: 15px; font-size: 18px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead th { background: #1f2937; color: white; padding: 12px 10px; text-align: left; }
+        tbody tr:nth-child(even) { background: #f9fafb; }
+        tbody tr:hover { background: #e5e7eb; }
+        tbody td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+        .total { text-align: right; font-weight: bold; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Dashboard Comparativo</h1>
+    <a href="{% url 'inicio' %}">← Volver al dashboard</a>
+</header>
+<div class="contenedor">
+
+    <div class="grid">
+        <div class="card">
+            <h2>Ventas por categoría</h2>
+            <canvas id="graficaCategorias" height="200"></canvas>
+        </div>
+        <div class="card">
+            <h2>Ventas por ciudad</h2>
+            <canvas id="graficaCiudades" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Ventas por método de pago</h2>
+        <canvas id="graficaMetodos" height="60"></canvas>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Detalle por categoría</h2>
+            <table>
+                <thead><tr><th>Categoría</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for item in comparativo_categorias %}
+                    <tr>
+                        <td>{{ item.producto__categoria__nombre }}</td>
+                        <td class="total">${{ item.total|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h2>Detalle por ciudad</h2>
+            <table>
+                <thead><tr><th>Ciudad</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for item in comparativo_ciudades %}
+                    <tr>
+                        <td>{{ item.sucursal__ciudad }}</td>
+                        <td class="total">${{ item.total|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Detalle por método de pago</h2>
+        <table>
+            <thead><tr><th>Método</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for item in comparativo_metodos %}
+                <tr>
+                    <td>{{ item.metodo_pago__nombre }}</td>
+                    <td class="total">${{ item.total|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const colores = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+
+    const categorias = [{% for item in comparativo_categorias %}"{{ item.producto__categoria__nombre }}",{% endfor %}];
+    const totalesCategorias = [{% for item in comparativo_categorias %}{{ item.total|floatformat:2 }},{% endfor %}];
+
+    const ciudades = [{% for item in comparativo_ciudades %}"{{ item.sucursal__ciudad }}",{% endfor %}];
+    const totalesCiudades = [{% for item in comparativo_ciudades %}{{ item.total|floatformat:2 }},{% endfor %}];
+
+    const metodos = [{% for item in comparativo_metodos %}"{{ item.metodo_pago__nombre }}",{% endfor %}];
+    const totalesMetodos = [{% for item in comparativo_metodos %}{{ item.total|floatformat:2 }},{% endfor %}];
+
+    new Chart(document.getElementById('graficaCategorias'), {
+        type: 'pie',
+        data: { labels: categorias, datasets: [{ data: totalesCategorias, backgroundColor: colores }] }
+    });
+
+    new Chart(document.getElementById('graficaCiudades'), {
+        type: 'bar',
+        data: { labels: ciudades, datasets: [{ label: 'Total (MXN)', data: totalesCiudades, backgroundColor: colores }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('graficaMetodos'), {
+        type: 'bar',
+        data: { labels: metodos, datasets: [{ label: 'Total (MXN)', data: totalesMetodos, backgroundColor: colores }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script>
+</body>
+</html>

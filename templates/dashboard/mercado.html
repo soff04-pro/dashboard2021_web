@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mercado en Tiempo Real</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        header { background: #1f2937; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .divisa { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; border-top: 4px solid #1f2937; }
+        .divisa h3 { margin: 0 0 10px 0; color: #6b7280; font-size: 14px; }
+        .divisa .valor { font-size: 28px; font-weight: bold; color: #1f2937; }
+        .positivo { color: #065f46; background: #d1fae5; padding: 4px 10px; border-radius: 20px; font-size: 13px; }
+        .negativo { color: #991b1b; background: #fee2e2; padding: 4px 10px; border-radius: 20px; font-size: 13px; }
+        a { text-decoration: none; color: white; }
+        .actualizado { color: #6b7280; font-size: 12px; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>📈 Mercado en Tiempo Real</h1>
+    <a href="{% url 'inicio' %}">← Volver al dashboard</a>
+</header>
+
+<div class="card">
+    <h2>Tipos de cambio</h2>
+    <div class="grid">
+        {% for divisa in divisas %}
+        <div class="divisa">
+            <h3>{{ divisa.nombre }}</h3>
+            <div class="valor">{{ divisa.valor }}</div>
+            <br>
+            {% if divisa.positivo %}
+            <span class="positivo">▲ {{ divisa.cambio }}</span>
+            {% else %}
+            <span class="negativo">▼ {{ divisa.cambio }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <p class="actualizado">Datos de referencia — actualizar con API en tiempo real</p>
+</div>
+
+<div class="card">
+    <h2>Indicadores del mercado</h2>
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#e5e7eb;">
+            <th style="padding:10px; border:1px solid #d1d5db;">Indicador</th>
+            <th style="padding:10px; border:1px solid #d1d5db;">Valor</th>
+            <th style="padding:10px; border:1px solid #d1d5db;">Variación</th>
+        </tr>
+        <tr>
+            <td style="padding:10px; border:1px solid #d1d5db;">IPC (Bolsa MX)</td>
+            <td style="padding:10px; border:1px solid #d1d5db;">52,341.20</td>
+            <td style="padding:10px; border:1px solid #d1d5db;"><span class="positivo">▲ +0.45%</span></td>
+        </tr>
+        <tr>
+            <td style="padding:10px; border:1px solid #d1d5db;">Petróleo (WTI)</td>
+            <td style="padding:10px; border:1px solid #d1d5db;">$78.32 USD</td>
+            <td style="padding:10px; border:1px solid #d1d5db;"><span class="negativo">▼ -0.23%</span></td>
+        </tr>
+        <tr>
+            <td style="padding:10px; border:1px solid #d1d5db;">Oro</td>
+            <td style="padding:10px; border:1px solid #d1d5db;">$1,923.50 USD</td>
+            <td style="padding:10px; border:1px solid #d1d5db;"><span class="positivo">▲ +0.81%</span></td>
+        </tr>
+        <tr>
+            <td style="padding:10px; border:1px solid #d1d5db;">TIIE (Tasa)</td>
+            <td style="padding:10px; border:1px solid #d1d5db;">11.25%</td>
+            <td style="padding:10px; border:1px solid #d1d5db;"><span class="negativo">▼ -0.25%</span></td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

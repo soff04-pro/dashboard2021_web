@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendedores</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #d1d5db; padding: 10px; text-align: left; }
+        th { background: #e5e7eb; }
+        a { text-decoration: none; }
+        .avatar-img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+        .avatar-default { width: 50px; height: 50px; border-radius: 50%; background: #1f2937; color: white; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Listado de vendedores</h1>
+        <p><a href="{% url 'inicio' %}">Volver al dashboard</a></p>
+        <table>
+            <tr>
+                <th>Foto</th>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Sucursal</th>
+                <th>Total ventas</th>
+            </tr>
+            {% for vendedor in vendedores %}
+            <tr>
+                <td>
+                    {% if vendedor.imagen %}
+                    <img src="{{ vendedor.imagen.url }}" class="avatar-img">
+                    {% else %}
+                    <div class="avatar-default">{{ vendedor.nombre|first }}</div>
+                    {% endif %}
+                </td>
+                <td>{{ vendedor.id }}</td>
+                <td>{{ vendedor.nombre }}</td>
+                <td>{{ vendedor.sucursal.nombre }}</td>
+                <td>{{ vendedor.venta_set.count }} ventas</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
